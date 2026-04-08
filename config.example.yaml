@@ -1,0 +1,75 @@
+# Team LLM Wiki — Configuration
+# Copy to config.yaml and fill in your values.
+# NEVER commit config.yaml — it's gitignored.
+
+llm:
+  # Supported: anthropic, openai, ollama
+  provider: anthropic
+  model: claude-sonnet-4-20250514
+  # API key is read from this environment variable
+  api_key_env: ANTHROPIC_API_KEY
+  # Max tokens per synthesis call
+  max_tokens: 4096
+  # Monthly budget cap in USD (0 = unlimited)
+  budget_cap_usd: 50
+
+sources:
+  jira:
+    base_url: https://yourcompany.atlassian.net
+    email: you@company.com
+    api_token_env: JIRA_API_TOKEN
+    projects:
+      - key: PROJ1
+        name: "Project Alpha"
+      - key: PROJ2
+        name: "Project Beta"
+    # Default JQL filters applied to all projects
+    default_filters:
+      updated_within: "14d"
+      exclude_statuses: ["Cancelled", "Won't Do"]
+
+  confluence:
+    base_url: https://yourcompany.atlassian.net/wiki
+    email: you@company.com
+    api_token_env: CONFLUENCE_API_TOKEN
+    spaces:
+      - key: ENG
+        name: "Engineering"
+      - key: ARCH
+        name: "Architecture Decisions"
+    # Only sync pages updated within this window
+    sync_window_days: 30
+
+  github:
+    api_token_env: GITHUB_TOKEN
+    repos:
+      - owner/repo-one
+      - owner/repo-two
+    # What to fetch per repo
+    fetch:
+      pull_requests: true
+      releases: true
+      commits: true
+      issues: false
+
+  # Optional: local files dropped into an inbox folder
+  local:
+    inbox_dir: ./inbox
+    processed_dir: ./inbox/processed
+
+wiki:
+  output_dir: ./wiki
+  # Auto-commit after each sync
+  git_auto_commit: true
+  commit_message_prefix: "[wiki-sync]"
+  # Auto-push to remote (requires git remote configured)
+  git_auto_push: false
+
+schedule:
+  # Full sync interval in minutes (used by `wiki watch`)
+  interval_minutes: 60
+
+cache:
+  dir: ./.cache
+  # Max age before re-fetching (hours)
+  ttl_hours: 24
